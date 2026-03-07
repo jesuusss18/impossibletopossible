@@ -35,8 +35,19 @@ def lcs_recursive(seq1, seq2):
     # Hint: If last characters match, LCS length = 1 + LCS of remaining sequences
     # Hint: If last characters don't match, try removing last char from each sequence, take max
     
-    pass  # Delete this and write your code
-
+    #Base case. The sequence is empty
+    if len(seq1) == 0 or len(seq2) == 0:
+        return 0
+        
+    #Last characters match
+    if seq1[-1] == seq2[-1]:
+        return 1 + lcs_recursive(seq1[:-1], seq2[:-1])
+        
+    #Last characters don't match. Try removing last char from each sequence, take max
+    else:
+        option1 = lcs_recursive(seq1[:-1], seq2)
+        option2 = lcs_recursive(seq1, seq2[:-1])
+        return max(option1, option2)
 
 # ============================================================================
 # PART 2: MEMOIZATION (TOP-DOWN WITH CACHING)
@@ -64,9 +75,32 @@ def lcs_memoization(seq1, seq2):
     # Hint: Use tuple of (i, j) as key where i, j are positions in sequences
     # Hint: Check cache before computing, store result before returning
     # Hint: You may want to create a helper function that takes indices
-    
-    pass  # Delete this and write your code
 
+    cache = {} 
+
+    def helper(i,j):
+
+        #Check if it has been solved before
+        if (i, j) in cache:
+            return cache[(i,j)]
+        
+        #Base Case
+        if i == 0 or j == 0:
+            return 0
+        #If last characters match
+        if seq1[i-1] == seq2[j-1]:
+            result = 1 + helper(i-1, j-1)
+        else:
+        #If they don't match try both options
+            result = max(helper(i-1, j), helper(i, j-1))
+        #Store and return
+        cache[(i, j)] = result
+        return result
+        
+        # Start with full lengths
+    return helper(len(seq1), len(seq2))
+
+        
 
 # ============================================================================
 # PART 3: TABULATION (BOTTOM-UP WITH TABLE)
@@ -96,7 +130,27 @@ def lcs_tabulation(seq1, seq2):
     # Hint: If characters match: dp[i][j] = dp[i-1][j-1] + 1
     # Hint: If characters don't match: dp[i][j] = max(dp[i-1][j], dp[i][j-1])
     
-    pass  # Delete this and write your code
+    m = len(seq1)
+    n = len(seq2)
+        
+    # Step 1. Create table.
+    # Extra row/column for empty string base case
+    table = [[0 for _ in range(n + 1)] for _ in range(m + 1)]
+        
+    # Step 2: Fill the table
+    # Start at row 1, col 1.
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+        # Check if characters match
+            if seq1[i-1] == seq2[j-1]:
+            # If they match, add 1 to diagonal value
+                table[i][j] = 1 + table[i-1][j-1]
+            else:
+            #If they do not match, take max of left or top
+                table[i][j] = max(table[i-1][j], table[i][j-1])
+        
+    # Step 3: Return bottom-right cell
+    return table[m][n]
 
 
 # ============================================================================
@@ -240,8 +294,8 @@ if __name__ == "__main__":
     
     # Uncomment these as you complete each part:
     
-    # test_small_cases()
-    # time_recursive()
+    test_small_cases()
+    #time_recursive()
     # compare_all_approaches()
     
     print("\n⚠ Uncomment the test functions in the main block to run tests!")
